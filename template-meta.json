@@ -4,5 +4,6 @@
   "category": "Other",
   "image": "https://raw.githubusercontent.com/two-workspaces/overleaf/main/icon.png",
   "short_name": "Overleaf Server",
-  "id": "3e809fbc-830d-49b4-8c72-1af24c8b4e66"
+  "id": "3e809fbc-830d-49b4-8c72-1af24c8b4e66",
+  "published": true
 }
