@@ -7,6 +7,11 @@
 # and refuses to start on them ("unknown directive ---").
 rm -f /etc/nginx/sites-enabled/*.patch /etc/nginx/sites-enabled/*.orig
 
+# PORT=80 tells Railway where nginx listens, but Overleaf's history-v1 service also reads
+# PORT and would then try to take nginx's port instead of its own 3100. my_init hands
+# every later init script and runit service the variables in /etc/container_environment.
+rm -f /etc/container_environment/PORT
+
 notice() {
 	local title=$1 body=$2
 	echo "railway: $title. $body" | sed 's/<[^>]*>//g'
