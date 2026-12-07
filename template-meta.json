@@ -1,0 +1,7 @@
+{
+  "name": "Overleaf",
+  "description": "Overleaf Community Edition: collaborative LaTeX editor, admin set at boot.",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/overleaf/main/icon.png",
+  "short_name": "Overleaf Server"
+}

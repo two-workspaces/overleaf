@@ -1,0 +1,189 @@
+{
+  "services": {
+    "6f2aa73a-0fd6-4e3a-885b-19060bfd3318": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/overleaf/main/icon.png",
+      "name": "Overleaf",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/status",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/overleaf",
+        "rootDirectory": null
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "80",
+          "description": "Port of Overleaf's nginx inside the container; leave it at 80.",
+          "isOptional": false
+        },
+        "OVERLEAF_ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Email (login) of the first administrator, created on the first boot. Also shown to users as the contact address.",
+          "isOptional": false
+        },
+        "OVERLEAF_ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password of the first administrator (12+ characters), set on the first boot only: change it in Overleaf afterwards.",
+          "isOptional": false
+        },
+        "OVERLEAF_APP_NAME": {
+          "defaultValue": "Overleaf",
+          "description": "Name shown in the navigation bar and emails.",
+          "isOptional": true
+        },
+        "OVERLEAF_SITE_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public address of the site. On a custom domain, set it to https://your.domain.",
+          "isOptional": false
+        },
+        "OVERLEAF_SESSION_SECRET": {
+          "defaultValue": "${{secret(48, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs login sessions. Generated; changing it signs everyone out.",
+          "isOptional": false
+        },
+        "OVERLEAF_INVITE_TOKEN_SECRET": {
+          "defaultValue": "${{secret(48, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs project invitations. Generated; changing it voids pending invites.",
+          "isOptional": false
+        },
+        "OVERLEAF_MONGO_URL": {
+          "defaultValue": "mongodb://${{MongoDB.MONGO_INITDB_ROOT_USERNAME}}:${{MongoDB.MONGO_INITDB_ROOT_PASSWORD}}@${{MongoDB.RAILWAY_PRIVATE_DOMAIN}}:27017/sharelatex?authSource=admin&directConnection=true",
+          "description": "MongoDB connection, wired to the bundled MongoDB; leave as is.",
+          "isOptional": false
+        },
+        "OVERLEAF_REDIS_HOST": {
+          "defaultValue": "${{Redis.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Redis host, wired to the bundled Redis; leave as is.",
+          "isOptional": false
+        },
+        "OVERLEAF_REDIS_PORT": {
+          "defaultValue": "6379",
+          "description": "Redis port; leave as is.",
+          "isOptional": false
+        },
+        "OVERLEAF_REDIS_PASS": {
+          "defaultValue": "${{Redis.REDIS_PASSWORD}}",
+          "description": "Redis password, wired to the bundled Redis; leave as is.",
+          "isOptional": false
+        },
+        "REDIS_HOST": {
+          "defaultValue": "${{Redis.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Redis host for Overleaf's background services; leave as is.",
+          "isOptional": false
+        },
+        "REDIS_PORT": {
+          "defaultValue": "6379",
+          "description": "Redis port; leave as is.",
+          "isOptional": false
+        },
+        "TEXLIVE_PACKAGES": {
+          "defaultValue": "collection-latexrecommended collection-latexextra collection-fontsrecommended collection-mathscience collection-pictures collection-bibtexextra",
+          "description": "TeX Live packages added at build. scheme-full adds everything (~4 GB, slower builds); none keeps the basic scheme.",
+          "isOptional": true
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "900",
+          "description": "The first boot migrates the database and creates the administrator; this gives it time.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:80": {
+            "port": 80
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "59bda063-4ad1-4169-a361-bb35146b1fae": {
+          "mountPath": "/var/lib/overleaf"
+        }
+      }
+    },
+    "3f22fef6-83c1-42d6-ae62-714b44ad23b7": {
+      "icon": "https://devicons.railway.app/i/mongodb.svg",
+      "name": "MongoDB",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/overleaf",
+        "rootDirectory": "/mongodb"
+      },
+      "variables": {
+        "MONGO_INITDB_ROOT_USERNAME": {
+          "defaultValue": "root",
+          "description": "MongoDB root user, created on first boot",
+          "isOptional": false
+        },
+        "MONGO_INITDB_ROOT_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated MongoDB root password, set on first boot; do not change it afterwards",
+          "isOptional": false
+        },
+        "MONGO_REPLICA_SET": {
+          "defaultValue": "overleaf",
+          "description": "Replica set name (Overleaf needs a replica set)",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for MongoDB to shut down cleanly on redeploy",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "65fd1ae0-da4b-4fdd-b27c-13fcfd892212": {
+          "mountPath": "/data/db"
+        }
+      }
+    },
+    "553038b7-75f3-4e53-8ff0-afb726fa9430": {
+      "icon": "https://devicons.railway.app/i/redis.svg",
+      "name": "Redis",
+      "deploy": {
+        "startCommand": "/bin/sh -c \"chown -R redis:redis /data && exec docker-entrypoint.sh redis-server --requirepass $REDIS_PASSWORD --appendonly yes\"",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "redis:8.12.0-alpine"
+      },
+      "variables": {
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated Redis password",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "499b8512-e8ba-4f82-8862-5c0285503522": {
+          "mountPath": "/data"
+        }
+      }
+    }
+  },
+  "buckets": {}
+}
