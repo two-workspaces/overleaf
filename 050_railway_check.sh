@@ -45,6 +45,13 @@ if [ -z "${OVERLEAF_MONGO_URL:-}" ] || [ -z "${OVERLEAF_REDIS_HOST:-}" ]; then
 	notice "Connect the databases" "<b>OVERLEAF_MONGO_URL</b> or <b>OVERLEAF_REDIS_HOST</b> is empty. The template wires them to its MongoDB and Redis services. Set them back and redeploy."
 fi
 
+# Overleaf runs about a dozen Node.js services: ~1.2 GB in use at rest. Under ~1.5 GB they
+# are killed and restarted in a loop and the site never comes up (tested at 1 GB).
+mem=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)
+if [ "${MEMORY_CHECK:-true}" != false ] && [[ "$mem" =~ ^[0-9]+$ ]] && [ "$mem" -lt 1500000000 ]; then
+	notice "Overleaf needs at least 2 GB of memory" "This service may use only $((mem / 1048576)) MB. Overleaf runs about a dozen services that use about 1.2 GB together before anyone compiles, so it can't start here. Raise the service's memory limit to 2 GB or more (Railway's Hobby plan or above; the Free and Trial plans stop at 0.5 and 1 GB), then redeploy. (<code>MEMORY_CHECK=false</code> skips this check.)"
+fi
+
 email="${OVERLEAF_ADMIN_EMAIL:-}"
 pass="${OVERLEAF_ADMIN_PASSWORD:-}"
 if ! [[ "$email" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || [ ${#pass} -lt 12 ]; then

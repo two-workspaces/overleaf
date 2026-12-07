@@ -2,14 +2,14 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/overleaf-server?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=overleaf)
 
-[Overleaf](https://github.com/overleaf/overleaf) is the open-source collaborative LaTeX editor: write papers, theses, reports and books in the browser, with real-time co-editing, a live PDF preview, comments-free track history and a rich text mode. This template runs Overleaf Community Edition (the official image, pinned) with its own MongoDB and Redis, a TeX Live that compiles most documents out of the box, and an administrator account created for you on the first boot.
+[Overleaf](https://github.com/overleaf/overleaf) is the open-source collaborative LaTeX editor: write papers, theses, reports and books in the browser, with real-time co-editing, a live PDF preview, project history and a rich text mode. This template runs Overleaf Community Edition (the official image, pinned) with its own MongoDB and Redis, a TeX Live that compiles most documents out of the box, and an administrator account created for you on the first boot.
 
 ## About Hosting Overleaf
 
 - **Yours from the first second.** The first administrator is created from `OVERLEAF_ADMIN_EMAIL` and the generated `OVERLEAF_ADMIN_PASSWORD` before the web server starts. The `/launchpad` page, where the first visitor of a fresh Overleaf could make themselves administrator, is closed. There is no public sign-up: the administrator adds users.
 - **Three services.** Overleaf (its web, real-time, compile and history services and nginx, in one container), MongoDB as a single-node replica set, and Redis. Projects, uploaded files and history are kept on Railway volumes, so they survive redeploys and upgrades.
 - **LaTeX packages included.** Upstream's image ships TeX Live's basic scheme only. This template adds the recommended and extra LaTeX collections, fonts, maths and science, TikZ/PGF pictures, and BibLaTeX with Biber. Set `TEXLIVE_PACKAGES=scheme-full` for everything.
-- **A clear page instead of a crash loop.** If a secret or the admin login is missing, or the volume isn't attached, the service shows a page that says what to fix and starts nothing.
+- **A clear page instead of a crash loop.** If a secret or the admin login is missing, the volume isn't attached, or the service has less than 1.5 GB of memory, the service shows a page that says what to fix and starts nothing.
 
 ## Common Use Cases
 
@@ -41,7 +41,7 @@
 
 **More LaTeX packages.** Set `TEXLIVE_PACKAGES` to a list of TeX Live package or collection names (for example `collection-latexrecommended collection-latexextra collection-langeuropean`), or `scheme-full` for everything, and redeploy: they are installed when the image is built. Packages installed in a running container are lost at the next redeploy.
 
-**Resources.** Overleaf runs about a dozen Node.js services in one container. Measured on Railway: about 0.9 GB of RAM when idle, a little over 1 GB while compiling, plus about 0.15 GB for MongoDB and Redis. It needs the Hobby plan (the Free plan's 0.5 GB per service is not enough).
+**Resources.** Overleaf runs about a dozen Node.js services in one container. Measured on Railway: about 1.2 GB of memory in use at rest and around 1.3 GB while compiling, plus about 0.3 GB for MongoDB and a few MB for Redis. Give the Overleaf service 2 GB, which needs the Hobby plan or above. Below 1.5 GB (the Free and Trial plans) it can't start, and the service shows a page saying so instead of restarting in a loop.
 
 Notes and limits:
 
