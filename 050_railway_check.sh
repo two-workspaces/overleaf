@@ -2,6 +2,11 @@
 # Railway: check the settings before anything starts. A missing secret, a weak admin
 # password or a missing volume gets a page that says what to fix (nginx alone, answering
 # 200 on /status for the healthcheck) instead of a crash loop or an open instance.
+# Railway flattens image layers and drops deletions, which brings back the .patch files
+# upstream's hotfix layers applied and removed. nginx loads everything in sites-enabled
+# and refuses to start on them ("unknown directive ---").
+rm -f /etc/nginx/sites-enabled/*.patch /etc/nginx/sites-enabled/*.orig
+
 notice() {
 	local title=$1 body=$2
 	echo "railway: $title. $body" | sed 's/<[^>]*>//g'

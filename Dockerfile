@@ -13,7 +13,8 @@ ARG TEXLIVE_MIRROR=https://mirror.ctan.org/systems/texlive/tlnet
 RUN set -u; \
 	if [ "$TEXLIVE_PACKAGES" != none ] && [ -n "$TEXLIVE_PACKAGES" ]; then \
 		tlmgr option docfiles 0 >/dev/null; tlmgr option srcfiles 0 >/dev/null; \
-		if tlmgr --repository "$TEXLIVE_MIRROR" install $TEXLIVE_PACKAGES >/tmp/tlmgr.log 2>&1; then \
+		if tlmgr --repository "$TEXLIVE_MIRROR" update --self >/tmp/tlmgr.log 2>&1 \
+			&& tlmgr --repository "$TEXLIVE_MIRROR" install $TEXLIVE_PACKAGES >>/tmp/tlmgr.log 2>&1; then \
 			echo "TeX Live: installed $TEXLIVE_PACKAGES"; tail -n 3 /tmp/tlmgr.log; \
 		else \
 			echo "WARNING: tlmgr could not install the extra packages; keeping TeX Live's basic scheme"; tail -n 20 /tmp/tlmgr.log; \
