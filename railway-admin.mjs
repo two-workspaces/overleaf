@@ -1,6 +1,7 @@
 // Creates the first administrator from OVERLEAF_ADMIN_EMAIL and OVERLEAF_ADMIN_PASSWORD,
 // before Overleaf's web server starts, so nobody else can claim the instance through
 // /launchpad. Does nothing once any administrator exists.
+import crypto from 'node:crypto'
 import { db } from '../../../app/src/infrastructure/mongodb.mjs'
 import UserRegistrationHandler from '../../../app/src/Features/User/UserRegistrationHandler.mjs'
 
@@ -18,6 +19,7 @@ try {
     password,
     first_name: 'Admin',
     last_name: '',
+    analyticsId: crypto.randomUUID(),
   })
   await db.users.updateOne(
     { _id: user._id },
